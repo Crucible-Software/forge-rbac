@@ -466,6 +466,115 @@ class RbacPolicyManager(
         return loadSnapshot(next, persist = true)
     }
 
+    fun removeRoleGrant(
+        role: String,
+        permission: String,
+        scope: String = "*",
+        actor: String = "admin",
+    ): PolicySnapshot {
+        val cur = snapshotRef.get()
+        val normScope = PolicyEvaluator.normalizeScope(scope)
+        val filtered = cur.roleGrants.filterNot {
+            it.role.equals(role, ignoreCase = true) &&
+                it.permission.equals(permission, ignoreCase = true) &&
+                PolicyEvaluator.normalizeScope(it.scope).equals(normScope, ignoreCase = true)
+        }
+        if (filtered.size == cur.roleGrants.size) return cur
+        val next = cur.copy(
+            version = "live-${versionCounter.incrementAndGet()}",
+            generatedAt = Instant.now().toString(),
+            roleGrants = filtered,
+        )
+        recordAudit(
+            RbacAuditEvent(
+                id = "aud-${UUID.randomUUID().toString().take(8)}",
+                timestampEpochMs = System.currentTimeMillis(),
+                kind = "POLICY_MUTATION",
+                requester = actor,
+                permission = permission,
+                scope = normScope,
+                allowed = false,
+                detail = "Removed grant for role '$role' on '$permission' ($normScope)",
+            ),
+        )
+        return loadSnapshot(next, persist = true)
+    }
+
+    fun removeUserOverride(id: String, actor: String = "admin"): PolicySnapshot {
+        val cur = snapshotRef.get()
+        val removed = cur.userOverrides.firstOrNull { it.id == id } ?: return cur
+        val next = cur.copy(
+            version = "live-${versionCounter.incrementAndGet()}",
+            generatedAt = Instant.now().toString(),
+            userOverrides = cur.userOverrides.filterNot { it.id == id },
+        )
+        recordAudit(
+            RbacAuditEvent(
+                id = "aud-${UUID.randomUUID().toString().take(8)}",
+                timestampEpochMs = System.currentTimeMillis(),
+                kind = "POLICY_MUTATION",
+                requester = actor,
+                permission = removed.permission,
+                scope = removed.scope,
+                allowed = false,
+                detail = "Removed user override '${removed.id}' (${removed.userEmail.ifBlank { removed.userName }})",
+            ),
+        )
+        return loadSnapshot(next, persist = true)
+    }
+
+    fun saveTargetBinding(binding: TargetBinding, actor: String = "admin"): PolicySnapshot {
+        val cur = snapshotRef.get()
+        val normalized = if (binding.id.isBlank()) {
+            binding.copy(id = "tb-${UUID.randomUUID().toString().take(8)}")
+        } else {
+            binding
+        }
+        val filtered = cur.targetBindings.filterNot { it.id == normalized.id }
+        val next = cur.copy(
+            version = "live-${versionCounter.incrementAndGet()}",
+            generatedAt = Instant.now().toString(),
+            targetBindings = (filtered + normalized).sortedBy { it.priority },
+        )
+        recordAudit(
+            RbacAuditEvent(
+                id = "aud-${UUID.randomUUID().toString().take(8)}",
+                timestampEpochMs = System.currentTimeMillis(),
+                kind = "POLICY_MUTATION",
+                requester = actor,
+                permission = normalized.permission,
+                scope = normalized.match.viewPattern,
+                enforcement = normalized.enforcement.name.lowercase(),
+                allowed = normalized.enabled,
+                detail = "Saved Tier-${normalized.tier} binding '${normalized.id}' (${normalized.enforcement.name}, enabled=${normalized.enabled})",
+            ),
+        )
+        return loadSnapshot(next, persist = true)
+    }
+
+    fun removeTargetBinding(id: String, actor: String = "admin"): PolicySnapshot {
+        val cur = snapshotRef.get()
+        val removed = cur.targetBindings.firstOrNull { it.id == id } ?: return cur
+        val next = cur.copy(
+            version = "live-${versionCounter.incrementAndGet()}",
+            generatedAt = Instant.now().toString(),
+            targetBindings = cur.targetBindings.filterNot { it.id == id },
+        )
+        recordAudit(
+            RbacAuditEvent(
+                id = "aud-${UUID.randomUUID().toString().take(8)}",
+                timestampEpochMs = System.currentTimeMillis(),
+                kind = "POLICY_MUTATION",
+                requester = actor,
+                permission = removed.permission,
+                scope = removed.match.viewPattern,
+                allowed = false,
+                detail = "Removed target binding '${removed.id}'",
+            ),
+        )
+        return loadSnapshot(next, persist = true)
+    }
+
     fun recordTier2AuditHit(
         requester: String,
         permission: String,

@@ -95,6 +95,13 @@ export interface OverrideToken {
   consumed?: boolean
 }
 
+export interface TraceStep {
+  layer: string
+  matched: boolean
+  effect: 'allow' | 'deny' | 'skip'
+  detail: string
+}
+
 export interface PolicyDecision {
   allowed: boolean
   permission: string
@@ -110,6 +117,7 @@ export interface PolicyDecision {
   overrideBy?: string
   overrideTokenId?: string
   overrideExpiresAtMs?: number
+  trace?: TraceStep[]
 }
 
 export function normalizeScope(raw?: string | null): string {
@@ -246,8 +254,15 @@ export function evaluatePolicy(
   }
   const defaultDenied: DeniedMode =
     permSpec?.defaultOnDenied || (esc.allowed ? 'escalate' : 'disable')
+  const trace: TraceStep[] = []
 
   if (isStale && permSpec?.defaultOnStale === 'fail-closed') {
+    trace.push({
+      layer: 'stale-guard',
+      matched: true,
+      effect: 'deny',
+      detail: `Policy cache is stale and '${permission}' is fail-closed`,
+    })
     return {
       allowed: false,
       permission,
@@ -259,8 +274,15 @@ export function evaluatePolicy(
       maxZoneTtlSec: esc.maxZoneTtlSec,
       reason: `Policy cache stale — '${permission}' requires live verification`,
       source: 'stale-fail-closed',
+      trace,
     }
   }
+  trace.push({
+    layer: 'stale-guard',
+    matched: false,
+    effect: 'skip',
+    detail: isStale ? 'Cache stale, permission allows cached fallback' : 'Policy cache is fresh',
+  })
 
   const tok = activeTokens.find(
     (t) =>
@@ -271,6 +293,12 @@ export function evaluatePolicy(
       scopeMatches(t.scope, scope) >= 0,
   )
   if (tok) {
+    trace.push({
+      layer: 'escalation-token',
+      matched: true,
+      effect: 'allow',
+      detail: `Active override ${tok.tokenId} approved by ${tok.approver}`,
+    })
     return {
       allowed: true,
       permission,
@@ -286,8 +314,15 @@ export function evaluatePolicy(
       overrideBy: tok.approver,
       overrideTokenId: tok.tokenId,
       overrideExpiresAtMs: tok.expiresAtEpochMs > 0 ? tok.expiresAtEpochMs : undefined,
+      trace,
     }
   }
+  trace.push({
+    layer: 'escalation-token',
+    matched: false,
+    effect: 'skip',
+    detail: 'No active override token for this permission/scope',
+  })
 
   const hasIdentity = Boolean(
     subject.authenticated ||
@@ -296,6 +331,12 @@ export function evaluatePolicy(
       subject.userName,
   )
   if (!hasIdentity) {
+    trace.push({
+      layer: 'auth-check',
+      matched: true,
+      effect: 'deny',
+      detail: 'Session is unauthenticated',
+    })
     return {
       allowed: false,
       permission,
@@ -307,6 +348,7 @@ export function evaluatePolicy(
       maxZoneTtlSec: esc.maxZoneTtlSec,
       reason: `Sign in required for '${permission}' on ${scope}`,
       source: 'unauthenticated',
+      trace,
     }
   }
 
@@ -333,6 +375,12 @@ export function evaluatePolicy(
     .filter((x) => x.ov.effect === 'deny')
     .sort((a, b) => b.score - a.score)[0]
   if (userDeny) {
+    trace.push({
+      layer: 'user-override-deny',
+      matched: true,
+      effect: 'deny',
+      detail: `Matched user deny override '${userDeny.ov.id}' on scope '${userDeny.ov.scope}'`,
+    })
     return {
       allowed: false,
       permission,
@@ -345,13 +393,26 @@ export function evaluatePolicy(
       reason: userDeny.ov.reason || `Explicitly denied for user on ${scope}`,
       matchedRuleId: userDeny.ov.id,
       source: 'user-override-deny',
+      trace,
     }
   }
+  trace.push({
+    layer: 'user-override-deny',
+    matched: false,
+    effect: 'skip',
+    detail: 'No matching per-user deny override',
+  })
 
   const userAllow = userHits
     .filter((x) => x.ov.effect === 'allow')
     .sort((a, b) => b.score - a.score)[0]
   if (userAllow) {
+    trace.push({
+      layer: 'user-override-allow',
+      matched: true,
+      effect: 'allow',
+      detail: `Matched user allow override '${userAllow.ov.id}' on scope '${userAllow.ov.scope}'`,
+    })
     return {
       allowed: true,
       permission,
@@ -364,11 +425,19 @@ export function evaluatePolicy(
       reason: userAllow.ov.reason || 'Granted by per-user override',
       matchedRuleId: userAllow.ov.id,
       source: 'user-override-allow',
+      trace,
     }
   }
+  trace.push({
+    layer: 'user-override-allow',
+    matched: false,
+    effect: 'skip',
+    detail: 'No matching per-user allow override',
+  })
 
   // Role grants (DENY > ALLOW)
-  const effectiveLower = new Set(Array.from(expandRoles(subject, snapshot)).map((r) => r.toLowerCase()))
+  const expandedRoles = Array.from(expandRoles(subject, snapshot))
+  const effectiveLower = new Set(expandedRoles.map((r) => r.toLowerCase()))
   const roleHits = (snapshot.roleGrants || [])
     .map((g) => {
       if (g.role.trim() !== '*' && !effectiveLower.has(g.role.trim().toLowerCase())) return null
@@ -383,6 +452,12 @@ export function evaluatePolicy(
     .filter((x) => x.g.effect === 'deny')
     .sort((a, b) => b.score - a.score)[0]
   if (roleDeny) {
+    trace.push({
+      layer: 'role-deny',
+      matched: true,
+      effect: 'deny',
+      detail: `Matched role deny '${roleDeny.g.role}' (${roleDeny.g.permission} @ ${roleDeny.g.scope})`,
+    })
     return {
       allowed: false,
       permission,
@@ -395,13 +470,26 @@ export function evaluatePolicy(
       reason: `Role '${roleDeny.g.role}' is denied '${permission}' on ${scope}`,
       matchedRuleId: roleDeny.g.id,
       source: 'role-deny',
+      trace,
     }
   }
+  trace.push({
+    layer: 'role-deny',
+    matched: false,
+    effect: 'skip',
+    detail: `Checked ${expandedRoles.length} effective role(s); no deny rule matched`,
+  })
 
   const roleAllow = roleHits
     .filter((x) => x.g.effect === 'allow')
     .sort((a, b) => b.score - a.score)[0]
   if (roleAllow) {
+    trace.push({
+      layer: 'role-allow',
+      matched: true,
+      effect: 'allow',
+      detail: `Matched role allow '${roleAllow.g.role}' (${roleAllow.g.permission} @ ${roleAllow.g.scope})`,
+    })
     return {
       allowed: true,
       permission,
@@ -414,11 +502,24 @@ export function evaluatePolicy(
       reason: `Allowed via role '${roleAllow.g.role}'`,
       matchedRuleId: roleAllow.g.id,
       source: roleAllow.g.source || 'role-allow',
+      trace,
     }
   }
+  trace.push({
+    layer: 'role-allow',
+    matched: false,
+    effect: 'skip',
+    detail: `No role grant covers '${permission}' on '${scope}'`,
+  })
 
   const approverHint =
     esc.approverRoles.length > 0 ? ` (approvers: ${esc.approverRoles.join(', ')})` : ''
+  trace.push({
+    layer: 'default-deny',
+    matched: true,
+    effect: 'deny',
+    detail: `Default deny applied (mode: ${defaultDenied})`,
+  })
   return {
     allowed: false,
     permission,
@@ -430,6 +531,7 @@ export function evaluatePolicy(
     maxZoneTtlSec: esc.maxZoneTtlSec,
     reason: `Requires '${permission}' on ${scope}${approverHint}`,
     source: 'default-deny',
+    trace,
   }
 }
 

@@ -178,8 +178,8 @@ class PolicyEvaluatorTest {
     }
 
     @Test
-    fun `all 3 Forge RBAC Perspective components load valid schemas, icons, and resources`() {
-        assertThat(RbacComponents.ALL).hasSize(3)
+    fun `all 4 Forge RBAC Perspective components load valid schemas, icons, and resources`() {
+        assertThat(RbacComponents.ALL).hasSize(4)
         RbacComponents.ALL.forEach { spec ->
             val desc = spec.descriptor
             assertThat(desc.id()).isEqualTo(spec.id)

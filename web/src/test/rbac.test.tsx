@@ -11,6 +11,7 @@ import { rbacRuntime } from '@/core/rbacStore'
 import { RbacZoneComponent, RbacZoneProps } from '@/components/RbacZone'
 import { RbacGateComponent, RbacGateProps } from '@/components/RbacGate'
 import { EscalationHostComponent, EscalationHostProps } from '@/components/EscalationHost'
+import { RbacAdminMatrixComponent, RbacAdminMatrixProps } from '@/components/RbacAdminMatrix'
 
 const TEST_SNAPSHOT: PolicySnapshot = {
   schemaVersion: '1.0',
@@ -202,5 +203,50 @@ describe('Forge RBAC Core & Components', () => {
       </RbacGateComponent>,
     )
     expect(screen.getByTestId('forge-rbac-gate')).toHaveStyle({ display: 'none' })
+  })
+
+  it('renders RbacAdminMatrix tabs: toggles role grants, Tier-2 Audit/Enforce, and simulates 6-step explain trace', () => {
+    const adminMock = createMockPerspectiveProps<RbacAdminMatrixProps>({
+      title: 'Plant RBAC Matrix',
+      defaultTab: 'matrix',
+      readOnly: false,
+      applyLocalMutations: true,
+      scopeFilter: '*',
+      showHeader: true,
+      showSimulator: true,
+      showAuditTab: true,
+    })
+
+    render(<RbacAdminMatrixComponent {...adminMock.componentProps} />)
+
+    // Tab 1: Matrix renders policy version & role cells
+    expect(screen.getByTestId('forge-rbac-policy-version')).toHaveTextContent('test-1')
+    const pidCell = screen.getByTestId('matrix-cell-ops-operator-equipment.pid.tune')
+    expect(pidCell).toHaveTextContent('—')
+
+    // Click cell to grant Allow -> updates live snapshot
+    fireEvent.click(pidCell)
+    expect(screen.getByTestId('matrix-cell-ops-operator-equipment.pid.tune')).toHaveTextContent('Allow')
+
+    // Tab 3: Tier-2 Rules -> toggle Audit -> Enforce
+    fireEvent.click(screen.getByTestId('forge-rbac-tab-bindings'))
+    const modeBtn = screen.getByTestId('binding-mode-tb-audit')
+    expect(modeBtn).toHaveTextContent('AUDIT (DRY-RUN)')
+    fireEvent.click(modeBtn)
+    expect(screen.getByTestId('binding-mode-tb-audit')).toHaveTextContent('ENFORCE')
+
+    // Tab 4: Live Access Simulator with 6-step trace
+    fireEvent.click(screen.getByTestId('forge-rbac-tab-simulator'))
+    fireEvent.change(screen.getByTestId('forge-rbac-sim-roles'), {
+      target: { value: 'operations.supervisor' },
+    })
+    fireEvent.change(screen.getByTestId('forge-rbac-sim-perm'), {
+      target: { value: 'equipment.pid.tune' },
+    })
+    fireEvent.change(screen.getByTestId('forge-rbac-sim-scope'), {
+      target: { value: '[PLC1]SITE01/AREA_A/TK_101' },
+    })
+    expect(screen.getByTestId('forge-rbac-sim-verdict')).toHaveTextContent('ALLOWED')
+    expect(screen.getByText('Precedence Evaluation Trace')).toBeInTheDocument()
   })
 })

@@ -1,0 +1,45 @@
+{
+  "custom": {},
+  "params": {},
+  "props": {
+    "defaultSize": {
+      "height": 900,
+      "width": 1280
+    }
+  },
+  "root": {
+    "children": [
+      {
+        "meta": {
+          "name": "AdminMatrix"
+        },
+        "position": {
+          "basis": "100%",
+          "grow": 1
+        },
+        "props": {
+          "applyLocalMutations": true,
+          "defaultTab": "matrix",
+          "readOnly": false,
+          "scopeFilter": "*",
+          "showAuditTab": true,
+          "showHeader": true,
+          "showSimulator": true,
+          "title": "Plant HMI RBAC Policy Matrix"
+        },
+        "type": "forge.rbac.admin-matrix"
+      }
+    ],
+    "meta": {
+      "name": "root"
+    },
+    "props": {
+      "direction": "column",
+      "style": {
+        "backgroundColor": "#0b1120",
+        "padding": "16px"
+      }
+    },
+    "type": "ia.container.flex"
+  }
+}

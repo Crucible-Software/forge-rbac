@@ -1,0 +1,54 @@
+{
+  "type": "object",
+  "properties": {
+    "title": {
+      "type": "string",
+      "default": "RBAC Policy Matrix",
+      "description": "Heading displayed in the admin console header."
+    },
+    "defaultTab": {
+      "type": "string",
+      "enum": ["matrix", "users", "bindings", "simulator", "audit"],
+      "default": "matrix",
+      "description": "Initial active tab when the console mounts."
+    },
+    "readOnly": {
+      "type": "boolean",
+      "default": false,
+      "description": "Disable all policy mutation controls (view/simulate/audit only)."
+    },
+    "applyLocalMutations": {
+      "type": "boolean",
+      "default": true,
+      "description": "Apply edits directly to the Gateway PolicyManager in addition to firing component persistence events."
+    },
+    "scopeFilter": {
+      "type": "string",
+      "default": "*",
+      "description": "Initial ISA-95 asset scope filter for the Role x Permission matrix."
+    },
+    "showHeader": {
+      "type": "boolean",
+      "default": true
+    },
+    "showSimulator": {
+      "type": "boolean",
+      "default": true
+    },
+    "showAuditTab": {
+      "type": "boolean",
+      "default": true
+    },
+    "snapshotOverride": {
+      "type": "object",
+      "default": {},
+      "description": "Optional explicit PolicySnapshot JSON object for standalone previews."
+    },
+    "auditEventsOverride": {
+      "type": "array",
+      "default": [],
+      "description": "Optional external audit events (e.g. from MES HmiEscalationEvent) merged into the Audit Feed tab."
+    },
+    "style": { "type": "object", "default": { "classes": "" } }
+  }
+}

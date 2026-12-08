@@ -10,7 +10,7 @@ plugins {
 
 allprojects {
     group = "io.forgeui.rbac"
-    version = providers.gradleProperty("moduleVersion").getOrElse("0.1.0")
+    version = providers.gradleProperty("moduleVersion").getOrElse("0.2.0")
 }
 
 subprojects {

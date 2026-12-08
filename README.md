@@ -15,6 +15,11 @@ Separates **who can do what on which ISA-95 asset** (pulled from any external ME
 ### Global Supervisor Escalation Modal (RFID Badge Tap / IdP Credentials + Reason + Zone Unlock)
 ![Forge RBAC Supervisor Badge Escalation Modal](docs/media/showcase-rbac-escalation.png)
 
+### Live RBAC Policy Matrix & 6-Step Access Simulator (`forge.rbac.admin-matrix`)
+![Forge RBAC Live Policy Matrix](docs/media/admin-matrix-roles.png)
+
+![Forge RBAC Live Access Simulator](docs/media/admin-matrix-simulator.png)
+
 ---
 
 ## Core Capabilities
@@ -37,6 +42,7 @@ Configure via environment variables or JVM system properties:
 | **RBAC Zone** | `forge.rbac.zone` | Tier-1 container shielding nested native Perspective controls or an embedded View in `readonly`/`disable`/`hide`/`escalate` mode, cascading `domain` + ISA-95 `scope` to descendants, with a single compact View-Only banner, **Supervisor Override** button, live override countdown, and **Lock Now**. |
 | **RBAC Gate** | `forge.rbac.gate` | Tier-3 surgical wrapper inheriting `domain` + `scope` from any enclosing `forge.rbac.zone`, supporting `hide`, `disable`, `readonly`, and click-to-`escalate` modes with lock/key badges and reason tooltips. |
 | **Escalation Host** | `forge.rbac.escalation-host` | Global session modal (mount once per session) supporting **RFID Badge Tap** (masked keyboard-wedge input) and **IdP Credentials**, reason presets, single-use vs. zone-window unlocks, and Gateway verification. |
+| **RBAC Policy Matrix** | `forge.rbac.admin-matrix` | Turnkey 5-tab live admin console: interactive Role × Permission matrix, per-user Allow/Deny overrides, Tier-2 `Audit` / `Enforce` auto-wrap rule manager with live view/component glob tester, 6-step "Explain Why" Access Simulator, and live Escalation/Audit Feed. Emits clean component persistence events (`onRoleGrantChange`, `onUserOverrideSave`, `onTargetBindingSave`, etc.) for external MES/DB backends. |
 
 ### 4. Ignition Expression Functions & Jython API
 - **Expressions (works on any native `ia.*` component):**

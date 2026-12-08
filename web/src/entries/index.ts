@@ -2,6 +2,7 @@ import { ComponentRegistry } from '@inductiveautomation/perspective-client'
 import { RbacZoneComponent, RbacZoneMeta } from '@/components/RbacZone'
 import { RbacGateComponent, RbacGateMeta } from '@/components/RbacGate'
 import { EscalationHostComponent, EscalationHostMeta } from '@/components/EscalationHost'
+import { RbacAdminMatrixComponent, RbacAdminMatrixMeta } from '@/components/RbacAdminMatrix'
 import { evaluatePolicy, matchTargetBindings } from '@/core/policyEngine'
 import { rbacRuntime } from '@/core/rbacStore'
 
@@ -12,6 +13,8 @@ export {
   RbacGateMeta,
   EscalationHostComponent,
   EscalationHostMeta,
+  RbacAdminMatrixComponent,
+  RbacAdminMatrixMeta,
   evaluatePolicy,
   matchTargetBindings,
   rbacRuntime,
@@ -20,6 +23,7 @@ export {
 ComponentRegistry.register(new RbacZoneMeta())
 ComponentRegistry.register(new RbacGateMeta())
 ComponentRegistry.register(new EscalationHostMeta())
+ComponentRegistry.register(new RbacAdminMatrixMeta())
 
 // Optional zero-coupling global hook so sibling modules (e.g. forge-ui-kit) can query live RBAC state
 if (typeof window !== 'undefined') {

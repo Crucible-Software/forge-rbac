@@ -43,10 +43,27 @@ export interface EscalationVerifyResult {
   token?: OverrideToken
 }
 
+export interface RbacAuditEvent {
+  id: string
+  timestampEpochMs: number
+  kind: string
+  requester: string
+  approver?: string
+  permission?: string
+  scope?: string
+  viewPath?: string
+  componentName?: string
+  enforcement?: string
+  allowed?: boolean
+  reason?: string
+  detail?: string
+}
+
 export interface RbacSessionState {
   snapshot: PolicySnapshot
   subject: PolicySubject
   activeTokens: OverrideToken[]
+  auditEvents: RbacAuditEvent[]
   stale: boolean
   connected: boolean
 }
@@ -70,6 +87,7 @@ class RbacClientRuntime {
     snapshot: EMPTY_SNAPSHOT,
     subject: { authenticated: false, roles: [] },
     activeTokens: [],
+    auditEvents: [],
     stale: false,
     connected: false,
   }
@@ -106,6 +124,7 @@ class RbacClientRuntime {
     snapshot?: PolicySnapshot
     subject?: PolicySubject
     activeTokens?: OverrideToken[]
+    auditEvents?: RbacAuditEvent[]
     stale?: boolean
   }) {
     this.state = {
@@ -114,6 +133,9 @@ class RbacClientRuntime {
       activeTokens: Array.isArray(payload.activeTokens)
         ? payload.activeTokens
         : this.state.activeTokens,
+      auditEvents: Array.isArray(payload.auditEvents)
+        ? payload.auditEvents
+        : this.state.auditEvents,
       stale: Boolean(payload.stale),
       connected: true,
     }
@@ -231,6 +253,13 @@ class RbacClientRuntime {
     const delegate = this.firstDelegate()
     if (delegate) {
       delegate.fireEvent('rbac-tier2-audit', payload as unknown as PlainObject)
+    }
+  }
+
+  adminMutate(payload: Record<string, unknown>) {
+    const delegate = this.firstDelegate()
+    if (delegate) {
+      delegate.fireEvent('rbac-admin-mutate', payload as unknown as PlainObject)
     }
   }
 

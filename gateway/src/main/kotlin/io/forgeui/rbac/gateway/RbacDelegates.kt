@@ -51,6 +51,7 @@ open class RbacComponentDelegate(
             MSG_VERIFY_ESCALATION -> handleVerifyEscalation(payload)
             MSG_REVOKE_OVERRIDE -> handleRevokeOverride()
             MSG_TIER2_AUDIT -> handleTier2Audit(payload)
+            MSG_ADMIN_MUTATE -> handleAdminMutate(payload)
             else -> logger.debug("Unhandled RBAC delegate event: {}", eventName)
         }
     }
@@ -93,6 +94,7 @@ open class RbacComponentDelegate(
             add("snapshot", snapshot.toJsonObject())
             add("subject", PolicySnapshot.GSON.toJsonTree(subject))
             add("activeTokens", PolicySnapshot.GSON.toJsonTree(tokens))
+            add("auditEvents", PolicySnapshot.GSON.toJsonTree(mgr.recentAuditEvents(100)))
             addProperty("stale", mgr.isStale())
         }
         try {
@@ -183,6 +185,59 @@ open class RbacComponentDelegate(
         )
     }
 
+    private fun handleAdminMutate(payload: JsonObject) {
+        val mgr = managerProvider()
+        val action = payload.get("action")?.asString ?: return
+        val subject = resolveSessionSubject(null)
+        val actor = subject.email.ifBlank { subject.userName }.ifBlank { "admin" }
+        when (action) {
+            "setRoleGrant" -> {
+                val role = payload.get("role")?.asString ?: return
+                val permission = payload.get("permission")?.asString ?: return
+                val scope = payload.get("scope")?.asString ?: "*"
+                val effectStr = payload.get("effect")?.asString ?: "allow"
+                val effect = if (effectStr.equals("deny", ignoreCase = true)) PolicyEffect.DENY else PolicyEffect.ALLOW
+                val onDenied = payload.get("onDenied")?.takeIf { !it.isJsonNull }?.asString?.let {
+                    runCatching { DeniedMode.valueOf(it.uppercase()) }.getOrNull()
+                }
+                mgr.setRoleOverride(role, permission, scope, effect, onDenied, actor)
+            }
+            "removeRoleGrant" -> {
+                val role = payload.get("role")?.asString ?: return
+                val permission = payload.get("permission")?.asString ?: return
+                val scope = payload.get("scope")?.asString ?: "*"
+                mgr.removeRoleGrant(role, permission, scope, actor)
+            }
+            "setUserOverride" -> {
+                val userEmail = payload.get("userEmail")?.takeIf { !it.isJsonNull }?.asString ?: ""
+                val userName = payload.get("userName")?.takeIf { !it.isJsonNull }?.asString ?: ""
+                val permission = payload.get("permission")?.asString ?: return
+                val scope = payload.get("scope")?.asString ?: "*"
+                val effectStr = payload.get("effect")?.asString ?: "allow"
+                val effect = if (effectStr.equals("deny", ignoreCase = true)) PolicyEffect.DENY else PolicyEffect.ALLOW
+                val reason = payload.get("reason")?.takeIf { !it.isJsonNull }?.asString ?: ""
+                mgr.setUserOverride(userEmail, userName, permission, scope, effect, reason, actor)
+            }
+            "removeUserOverride" -> {
+                val id = payload.get("id")?.asString ?: return
+                mgr.removeUserOverride(id, actor)
+            }
+            "saveTargetBinding" -> {
+                val bindingJson = payload.getAsJsonObject("binding") ?: return
+                val binding = PolicySnapshot.GSON.fromJson(bindingJson, TargetBinding::class.java) ?: return
+                mgr.saveTargetBinding(binding, actor)
+            }
+            "removeTargetBinding" -> {
+                val id = payload.get("id")?.asString ?: return
+                mgr.removeTargetBinding(id, actor)
+            }
+            "reload" -> {
+                mgr.reload()
+                pushStateToClient(mgr.currentSnapshot())
+            }
+        }
+    }
+
     internal fun resolveSessionSubject(override: JsonObject?): PolicySubject {
         val sessionId = safeSessionId()
         if (override != null && override.size() > 0) {
@@ -243,6 +298,7 @@ open class RbacComponentDelegate(
         const val MSG_REVOKE_OVERRIDE = "rbac-revoke-override"
         const val MSG_TIER2_AUDIT = "rbac-tier2-audit"
         const val MSG_OPEN_ESCALATION = "rbac-open-escalation"
+        const val MSG_ADMIN_MUTATE = "rbac-admin-mutate"
     }
 }
 
@@ -251,7 +307,8 @@ object RbacDelegateRegistry {
         when (componentId) {
             RbacComponents.ZONE.id,
             RbacComponents.GATE.id,
-            RbacComponents.ESCALATION_HOST.id -> ComponentModelDelegateFactory { comp -> RbacComponentDelegate(comp) }
+            RbacComponents.ESCALATION_HOST.id,
+            RbacComponents.ADMIN_MATRIX.id -> ComponentModelDelegateFactory { comp -> RbacComponentDelegate(comp) }
             else -> ComponentModelDelegateFactory { comp -> RbacComponentDelegate(comp) }
         }
 }

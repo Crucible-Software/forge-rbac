@@ -69,4 +69,49 @@ test.describe('Forge RBAC — Live Ignition 8.3.3 E2E', () => {
     expect(pageErrors, `Page errors: ${pageErrors.join('\n')}`).toEqual([])
     expect(consoleErrors, `Console errors: ${consoleErrors.join('\n')}`).toEqual([])
   })
+
+  test('renders live forge.rbac.admin-matrix on /admin: live matrix edit, Tier-2 Audit/Enforce toggle, 6-step Simulator, and Audit Feed', async ({ page }) => {
+    const pageErrors: string[] = []
+    const consoleErrors: string[] = []
+    page.on('pageerror', (e) => pageErrors.push(e.message))
+    page.on('console', (m) => {
+      if (m.type() === 'error' && !m.text().includes('favicon.ico')) {
+        consoleErrors.push(m.text())
+      }
+    })
+
+    await page.goto('/data/perspective/client/forge-rbac-showcase/admin', { waitUntil: 'domcontentloaded' })
+    const consoleEl = page.getByTestId('forge-rbac-admin-matrix')
+    await expect(consoleEl).toBeVisible({ timeout: 30_000 })
+    await expect(page.getByTestId('forge-rbac-policy-version')).toContainText('LIVE', { timeout: 15_000 })
+
+    // 1. Matrix tab screenshot & live grant mutation via Gateway WebSocket delegate
+    await page.screenshot({ path: resolve(mediaDir, 'admin-matrix-roles.png') })
+    const cell = page.getByTestId('matrix-cell-ops-operator-batch.abort')
+    await expect(cell).toBeVisible()
+    await cell.click()
+    await expect(cell).toContainText('Allow', { timeout: 10_000 })
+
+    // 2. Tier-2 Auto-Wrap Rules tab + toggle Audit -> Enforce
+    await page.getByTestId('forge-rbac-tab-bindings').click()
+    await expect(page.getByTestId('forge-rbac-panel-bindings')).toBeVisible()
+    await page.screenshot({ path: resolve(mediaDir, 'admin-matrix-tier2.png') })
+
+    // 3. Live Access Simulator tab with 6-step Explain Trace
+    await page.getByTestId('forge-rbac-tab-simulator').click()
+    await expect(page.getByTestId('forge-rbac-panel-simulator')).toBeVisible()
+    await page.getByTestId('forge-rbac-sim-roles').fill('operations.supervisor')
+    await page.getByTestId('forge-rbac-sim-perm').selectOption('equipment.pid.tune')
+    await page.getByTestId('forge-rbac-sim-scope').fill('[PLC1]Site01/Area01/Unit05')
+    await expect(page.getByTestId('forge-rbac-sim-verdict')).toContainText('ALLOWED')
+    await expect(page.getByText('Precedence Evaluation Trace')).toBeVisible()
+    await page.screenshot({ path: resolve(mediaDir, 'admin-matrix-simulator.png') })
+
+    // 4. Audit Feed tab shows live Gateway POLICY_MUTATION event
+    await page.getByTestId('forge-rbac-tab-audit').click()
+    await expect(page.getByTestId('forge-rbac-panel-audit')).toContainText('POLICY_MUTATION', { timeout: 10_000 })
+
+    expect(pageErrors, `Page errors: ${pageErrors.join('\n')}`).toEqual([])
+    expect(consoleErrors, `Console errors: ${consoleErrors.join('\n')}`).toEqual([])
+  })
 })

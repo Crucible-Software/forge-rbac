@@ -3,6 +3,10 @@
     "/": {
       "title": "Forge RBAC Showcase",
       "viewPath": "RbacShowcase"
+    },
+    "/admin": {
+      "title": "Forge RBAC — Live Policy Matrix",
+      "viewPath": "RbacAdmin"
     }
   },
   "sharedDocks": {}

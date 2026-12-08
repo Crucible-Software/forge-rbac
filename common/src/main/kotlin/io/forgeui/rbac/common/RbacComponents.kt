@@ -121,5 +121,22 @@ object RbacComponents {
         isContainer = false,
     )
 
-    val ALL: List<RbacComponentSpec> = listOf(ZONE, GATE, ESCALATION_HOST)
+    val ADMIN_MATRIX = RbacComponentSpec(
+        id = "forge.rbac.admin-matrix",
+        iconKey = "rbac-matrix",
+        name = "RBAC Policy Matrix",
+        defaultMetaName = "RbacAdminMatrix",
+        description = "Turnkey live RBAC admin console: Role x Permission matrix, per-user overrides, Tier-2 Audit/Enforce auto-wrap rule manager, 6-step Access Simulator, and Escalation Audit Feed.",
+        events = listOf(
+            RbacEventSpec("onRoleGrantChange", "Fired when an admin toggles or removes a Role x Permission grant."),
+            RbacEventSpec("onUserOverrideSave", "Fired when an admin creates or updates a per-user Allow/Deny override."),
+            RbacEventSpec("onUserOverrideDelete", "Fired when an admin deletes a per-user override."),
+            RbacEventSpec("onTargetBindingSave", "Fired when an admin creates, updates, or toggles Audit/Enforce on a Tier-2 target binding."),
+            RbacEventSpec("onTargetBindingDelete", "Fired when an admin deletes a Tier-2 target binding."),
+            RbacEventSpec("onRefreshRequested", "Fired when an admin clicks Refresh to sync from an external policy source."),
+        ),
+        isContainer = false,
+    )
+
+    val ALL: List<RbacComponentSpec> = listOf(ZONE, GATE, ESCALATION_HOST, ADMIN_MATRIX)
 }
