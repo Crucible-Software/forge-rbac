@@ -15,8 +15,8 @@ allprojects {
 
 subprojects {
     repositories {
-        maven("https://nexus.inductiveautomation.com/repository/public/")
         mavenCentral()
+        maven("https://nexus.inductiveautomation.com/repository/public/")
     }
 
     plugins.withId("java") {
