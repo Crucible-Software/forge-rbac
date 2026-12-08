@@ -1,0 +1,153 @@
+/* Forge UI Kit — Unified shadcn-aligned Design Tokens
+ * Maps cleanly to Ignition Perspective's built-in CSS variables with crisp light/dark fallbacks.
+ * Zero global CSS reset (no Tailwind Preflight) so native Perspective components stay untouched.
+ */
+:root {
+  --forge-bg: var(--containerRoot, var(--neutral-10, #ffffff));
+  --forge-surface: var(--neutral-20, #f8fafc);
+  --forge-surface-elevated: var(--neutral-10, #ffffff);
+  --forge-surface-hover: var(--neutral-30, #f1f5f9);
+  --forge-border: var(--border, var(--neutral-40, #cbd5e1));
+  --forge-border-subtle: var(--neutral-30, #e2e8f0);
+  --forge-text: var(--neutral-90, #0f172a);
+  --forge-text-muted: var(--neutral-60, #64748b);
+  --forge-accent: var(--callToAction, var(--info, #2563eb));
+  --forge-accent-hover: var(--callToAction--hover, #1d4ed8);
+  --forge-accent-soft: color-mix(in srgb, var(--forge-accent) 14%, transparent);
+  --forge-danger: var(--error, #dc2626);
+  --forge-danger-soft: color-mix(in srgb, var(--forge-danger) 14%, transparent);
+  --forge-warning: var(--warning, #d97706);
+  --forge-warning-soft: color-mix(in srgb, var(--forge-warning) 16%, transparent);
+  --forge-success: var(--qual-good, #16a34a);
+  --forge-success-soft: color-mix(in srgb, var(--forge-success) 14%, transparent);
+  --forge-inverted-bg: var(--neutral-100, #0f172a);
+  --forge-inverted-fg: var(--neutral-10, #f8fafc);
+  --forge-inverted-muted: var(--neutral-50, #94a3b8);
+  --forge-inverted-inset: var(--neutral-90, #1e293b);
+  --forge-inverted-border: var(--neutral-80, #1e293b);
+  --forge-inverted-accent: var(--info, #38bdf8);
+  --forge-radius: 6px;
+  --forge-radius-sm: 4px;
+  --forge-radius-lg: 10px;
+  --forge-shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.08);
+  --forge-shadow: 0 4px 16px rgba(15, 23, 42, 0.14);
+  --forge-shadow-lg: 0 12px 32px rgba(15, 23, 42, 0.22);
+  --forge-ring: 0 0 0 2px var(--forge-accent-soft);
+  --forge-font: var(--font-family, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif);
+  --forge-font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+.forge-root {
+  box-sizing: border-box;
+  font-family: var(--forge-font);
+  color: var(--forge-text);
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.forge-root *,
+.forge-root *::before,
+.forge-root *::after {
+  box-sizing: border-box;
+}
+
+.forge-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: var(--forge-radius-sm);
+  border: 1px solid var(--forge-border);
+  background: var(--forge-surface-elevated);
+  color: var(--forge-text);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.3;
+  cursor: pointer;
+  transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease;
+}
+
+.forge-btn:hover:not(:disabled) {
+  background: var(--forge-surface-hover);
+  border-color: var(--forge-accent);
+}
+
+.forge-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.forge-btn-primary {
+  background: var(--forge-accent);
+  border-color: var(--forge-accent);
+  color: #ffffff;
+}
+
+.forge-btn-primary:hover:not(:disabled) {
+  background: var(--forge-accent-hover);
+  border-color: var(--forge-accent-hover);
+}
+
+.forge-btn-danger {
+  background: var(--forge-danger);
+  border-color: var(--forge-danger);
+  color: #ffffff;
+}
+
+.forge-btn-icon {
+  padding: 5px;
+  width: 28px;
+  height: 28px;
+}
+
+.forge-input {
+  width: 100%;
+  padding: 6px 10px;
+  border-radius: var(--forge-radius-sm);
+  border: 1px solid var(--forge-border);
+  background: var(--forge-surface-elevated);
+  color: var(--forge-text);
+  font-size: 13px;
+  font-family: inherit;
+  outline: none;
+}
+
+.forge-input:focus {
+  border-color: var(--forge-accent);
+  box-shadow: var(--forge-ring);
+}
+
+.forge-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.3;
+  background: var(--forge-surface-hover);
+  color: var(--forge-text);
+}
+
+.forge-badge-success {
+  background: var(--forge-success-soft);
+  color: var(--forge-success);
+}
+
+.forge-badge-warning {
+  background: var(--forge-warning-soft);
+  color: var(--forge-warning);
+}
+
+.forge-badge-danger {
+  background: var(--forge-danger-soft);
+  color: var(--forge-danger);
+}
+
+.forge-badge-accent {
+  background: var(--forge-accent-soft);
+  color: var(--forge-accent);
+}

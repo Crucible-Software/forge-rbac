@@ -1,0 +1,32 @@
+# Gradle
+.gradle/
+build/
+**/build/
+
+# Node / Web
+node_modules/
+**/node_modules/
+web/dist/
+web/coverage/
+e2e/test-results/
+e2e/playwright-report/
+e2e/screenshots/
+e2e/.tmp-video/
+
+# Signing material
+.signing/
+*.jks
+*.p12
+*.p7b
+*.pem
+
+# IDE / OS
+.idea/
+.vscode/
+*.iml
+.DS_Store
+.env
+.env.*
+!.env.example
+
+**/.jython_cache/

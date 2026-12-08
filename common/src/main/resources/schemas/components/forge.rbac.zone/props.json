@@ -1,0 +1,59 @@
+{
+  "type": "object",
+  "properties": {
+    "domain": {
+      "type": "string",
+      "default": "equipment",
+      "description": "Default permission namespace inherited by nested gates (e.g., 'equipment', 'inventory.lot')."
+    },
+    "writePermission": {
+      "type": "string",
+      "default": "control",
+      "description": "Permission required to interact with controls in this zone (joined with domain if relative, e.g. 'equipment.control')."
+    },
+    "scope": {
+      "type": "string",
+      "default": "*",
+      "description": "ISA-95 asset path or Ignition tag path (bind to view.params.assetPath or root.meta.areaFolderPath)."
+    },
+    "onDenied": {
+      "type": "string",
+      "enum": ["readonly", "disable", "hide", "escalate"],
+      "default": "readonly"
+    },
+    "allowZoneEscalation": {
+      "type": "boolean",
+      "default": true,
+      "description": "Display a Supervisor Override unlock button on the zone banner when permission allows escalation."
+    },
+    "bannerStyle": {
+      "type": "string",
+      "enum": ["compact", "full", "hidden"],
+      "default": "compact"
+    },
+    "direction": {
+      "type": "string",
+      "enum": ["column", "row"],
+      "default": "column"
+    },
+    "gap": {
+      "type": "string",
+      "default": "10px"
+    },
+    "viewPath": {
+      "type": "string",
+      "default": "",
+      "description": "Optional embedded Perspective View mounted inside the zone."
+    },
+    "viewParams": {
+      "type": "object",
+      "default": {}
+    },
+    "subjectOverride": {
+      "type": "object",
+      "default": {},
+      "description": "Optional explicit subject ({ userName, email, roles, authenticated }) for simulator/demo previews."
+    },
+    "style": { "type": "object", "default": { "classes": "" } }
+  }
+}

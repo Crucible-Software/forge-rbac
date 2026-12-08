@@ -1,0 +1,466 @@
+/* Forge RBAC — Zero-Preflight Scoped Styles (Light/Dark + ISA-101 --hmi-* cascade) */
+
+.forge-root.forge-rbac-zone {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: auto;
+  border-radius: var(--forge-radius-lg);
+  border: 1px solid var(--hmi-border-panel, var(--forge-border));
+  background: var(--hmi-chrome-bg, var(--forge-surface-elevated));
+  overflow: hidden;
+}
+
+.forge-root.forge-rbac-zone.is-locked {
+  border-color: color-mix(in srgb, var(--forge-warning) 35%, var(--forge-border));
+}
+
+.forge-root.forge-rbac-zone.is-escalated {
+  border-color: color-mix(in srgb, var(--forge-success) 48%, var(--forge-border));
+}
+
+.forge-rbac-zone-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 7px 12px;
+  font-size: 12px;
+  border-bottom: 1px solid var(--forge-border-subtle);
+  flex-wrap: wrap;
+}
+
+.forge-rbac-zone-banner.is-readonly {
+  background: var(--forge-warning-soft);
+  color: var(--forge-text);
+}
+
+.forge-rbac-zone-banner.is-override {
+  background: var(--forge-success-soft);
+  color: var(--forge-text);
+}
+
+.forge-rbac-zone-banner-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.forge-rbac-zone-reason {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.forge-rbac-icon-locked {
+  color: var(--forge-warning);
+  flex: 0 0 auto;
+}
+
+.forge-rbac-icon-override {
+  color: var(--forge-success);
+  flex: 0 0 auto;
+}
+
+.forge-rbac-countdown {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--forge-surface-elevated);
+  border: 1px solid var(--forge-border-subtle);
+  font-family: var(--forge-font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.forge-rbac-zone-banner-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.forge-rbac-zone-body {
+  display: flex;
+  padding: 12px;
+  position: relative;
+}
+
+.forge-rbac-zone-body.is-shielded > * {
+  opacity: 0.62;
+  filter: grayscale(18%);
+  cursor: not-allowed;
+}
+
+/* Tier-3 Surgical Gate */
+.forge-root.forge-rbac-gate {
+  display: inline-flex;
+  align-items: center;
+  width: auto;
+  height: auto;
+  position: relative;
+}
+
+.forge-rbac-gate-inner {
+  display: inline-flex;
+  align-items: center;
+  width: 100%;
+}
+
+.forge-rbac-gate-inner.is-locked {
+  opacity: 0.58;
+}
+
+.forge-rbac-gate.is-mode-escalate {
+  cursor: pointer;
+}
+
+.forge-rbac-gate.is-mode-disable,
+.forge-rbac-gate.is-mode-readonly {
+  cursor: not-allowed;
+}
+
+.forge-rbac-gate-badge {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  width: 20px;
+  height: 20px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--forge-surface-elevated);
+  border: 1px solid var(--forge-border);
+  color: var(--forge-text-muted);
+  box-shadow: var(--forge-shadow-sm);
+  pointer-events: none;
+}
+
+.forge-rbac-gate-badge.is-escalate {
+  background: var(--forge-warning-soft);
+  border-color: var(--forge-warning);
+  color: var(--forge-warning);
+}
+
+/* Buttons */
+.forge-rbac-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 5px 10px;
+  border-radius: var(--forge-radius);
+  border: 1px solid var(--forge-border);
+  background: var(--forge-surface-elevated);
+  color: var(--forge-text);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 120ms ease, border-color 120ms ease;
+}
+
+.forge-rbac-btn:hover:not(:disabled) {
+  background: var(--forge-surface-hover);
+}
+
+.forge-rbac-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.forge-rbac-btn.is-escalate {
+  border-color: color-mix(in srgb, var(--forge-warning) 55%, var(--forge-border));
+  background: var(--forge-surface-elevated);
+  color: var(--forge-warning);
+}
+
+.forge-rbac-btn.is-escalate:hover {
+  background: color-mix(in srgb, var(--forge-warning) 12%, var(--forge-surface-elevated));
+}
+
+.forge-rbac-btn.is-primary {
+  background: var(--forge-accent);
+  border-color: var(--forge-accent);
+  color: #ffffff;
+}
+
+.forge-rbac-btn.is-primary:hover:not(:disabled) {
+  background: var(--forge-accent-hover);
+}
+
+/* Global Escalation Modal */
+.forge-rbac-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 10100;
+  background: rgba(15, 23, 42, 0.48);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.forge-root.forge-rbac-modal {
+  width: 440px;
+  max-width: 100%;
+  height: auto;
+  border-radius: var(--forge-radius-lg);
+  border: 1px solid var(--forge-border);
+  background: var(--forge-surface-elevated);
+  box-shadow: var(--forge-shadow-lg);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.forge-rbac-modal-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--forge-border-subtle);
+  background: var(--forge-surface);
+}
+
+.forge-rbac-modal-title-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.forge-rbac-modal-badge {
+  width: 34px;
+  height: 34px;
+  border-radius: var(--forge-radius);
+  background: var(--forge-warning-soft);
+  color: var(--forge-warning);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+}
+
+.forge-rbac-modal-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--forge-text);
+}
+
+.forge-rbac-modal-sub {
+  font-size: 11.5px;
+  color: var(--forge-text-muted);
+}
+
+.forge-rbac-close {
+  width: 28px;
+  height: 28px;
+  border-radius: var(--forge-radius-sm);
+  border: none;
+  background: transparent;
+  color: var(--forge-text-muted);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.forge-rbac-close:hover {
+  background: var(--forge-surface-hover);
+  color: var(--forge-text);
+}
+
+.forge-rbac-context-card {
+  margin: 12px 16px 0;
+  padding: 9px 11px;
+  border-radius: var(--forge-radius);
+  background: var(--forge-surface);
+  border: 1px solid var(--forge-border-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 12px;
+}
+
+.forge-rbac-ctx-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.forge-rbac-ctx-row > span {
+  color: var(--forge-text-muted);
+  font-weight: 500;
+}
+
+.forge-rbac-ctx-row code {
+  font-family: var(--forge-font-mono);
+  font-size: 11.5px;
+  color: var(--forge-text);
+}
+
+.forge-rbac-role-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  justify-content: flex-end;
+}
+
+.forge-rbac-role-chip {
+  padding: 1px 7px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 600;
+  background: var(--forge-accent-soft);
+  color: var(--forge-accent);
+}
+
+.forge-rbac-mode-tabs {
+  display: flex;
+  gap: 4px;
+  margin: 12px 16px 0;
+  padding: 3px;
+  border-radius: var(--forge-radius);
+  background: var(--forge-surface);
+  border: 1px solid var(--forge-border-subtle);
+}
+
+.forge-rbac-mode-tab {
+  flex: 1 1 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border-radius: var(--forge-radius-sm);
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--forge-text-muted);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.forge-rbac-mode-tab.is-active {
+  background: var(--forge-surface-elevated);
+  color: var(--forge-accent);
+  border-color: color-mix(in srgb, var(--forge-accent) 30%, transparent);
+  box-shadow: var(--forge-shadow-sm);
+}
+
+.forge-rbac-modal-body {
+  padding: 12px 16px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.forge-rbac-cred-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.forge-rbac-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.forge-rbac-label {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--forge-text-muted);
+}
+
+.forge-rbac-input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 7px 10px;
+  border-radius: var(--forge-radius);
+  border: 1px solid var(--forge-border);
+  background: var(--forge-bg);
+  color: var(--forge-text);
+  font-family: inherit;
+  font-size: 12.5px;
+}
+
+.forge-rbac-input:focus {
+  outline: none;
+  border-color: var(--forge-accent);
+  box-shadow: var(--forge-ring);
+}
+
+.forge-rbac-input.is-badge {
+  font-family: var(--forge-font-mono);
+  letter-spacing: 0.1em;
+}
+
+.forge-rbac-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.forge-rbac-preset-chip {
+  padding: 3px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--forge-border);
+  background: var(--forge-surface);
+  color: var(--forge-text-muted);
+  font-family: inherit;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.forge-rbac-preset-chip:hover {
+  border-color: var(--forge-accent);
+  color: var(--forge-text);
+}
+
+.forge-rbac-preset-chip.is-selected {
+  background: var(--forge-accent-soft);
+  border-color: var(--forge-accent);
+  color: var(--forge-accent);
+  font-weight: 600;
+}
+
+.forge-rbac-checkbox-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12px;
+  color: var(--forge-text);
+  cursor: pointer;
+}
+
+.forge-rbac-error {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 10px;
+  border-radius: var(--forge-radius);
+  background: var(--forge-danger-soft);
+  color: var(--forge-danger);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.forge-rbac-modal-footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 10px 16px;
+  border-top: 1px solid var(--forge-border-subtle);
+  background: var(--forge-surface);
+}

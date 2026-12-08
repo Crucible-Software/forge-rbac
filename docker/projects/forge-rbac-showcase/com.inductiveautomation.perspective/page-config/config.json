@@ -1,0 +1,9 @@
+{
+  "pages": {
+    "/": {
+      "title": "Forge RBAC Showcase",
+      "viewPath": "RbacShowcase"
+    }
+  },
+  "sharedDocks": {}
+}

@@ -1,0 +1,7 @@
+{
+  "title": "Forge RBAC Showcase",
+  "description": "Live Ignition 8.3 Perspective showcase for Forge RBAC (Zone, Gate, EscalationHost, rbacCan expressions & system.forge.rbac Jython API).",
+  "parent": "",
+  "enabled": true,
+  "inheritable": false
+}

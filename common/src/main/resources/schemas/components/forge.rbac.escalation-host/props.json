@@ -1,0 +1,32 @@
+{
+  "type": "object",
+  "properties": {
+    "title": {
+      "type": "string",
+      "default": "Supervisor Override Required"
+    },
+    "authModes": {
+      "type": "array",
+      "default": ["badge", "credentials"],
+      "description": "Enabled verification tabs: 'badge' (keyboard-wedge RFID / IdP badge) and/or 'credentials' (email/username + PIN/password)."
+    },
+    "reasonPresets": {
+      "type": "array",
+      "default": []
+    },
+    "allowZoneUnlock": {
+      "type": "boolean",
+      "default": true
+    },
+    "defaultZoneTtlSec": {
+      "type": "number",
+      "default": 300
+    },
+    "enableTier2Overlay": {
+      "type": "boolean",
+      "default": false,
+      "description": "Opt-in Tier-2 zero-touch rule evaluation across targetBindings (respecting AUDIT vs ENFORCE per rule)."
+    },
+    "style": { "type": "object", "default": { "classes": "" } }
+  }
+}

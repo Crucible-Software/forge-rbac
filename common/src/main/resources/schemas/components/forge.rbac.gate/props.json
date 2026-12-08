@@ -1,0 +1,38 @@
+{
+  "type": "object",
+  "properties": {
+    "permission": {
+      "type": "string",
+      "default": "equipment.control",
+      "description": "Permission key (relative keys inherit enclosing forge.rbac.zone domain)."
+    },
+    "scope": {
+      "type": "string",
+      "default": "",
+      "description": "Optional ISA-95 scope override (inherits enclosing forge.rbac.zone scope when blank)."
+    },
+    "mode": {
+      "type": "string",
+      "enum": ["auto", "hide", "disable", "readonly", "escalate"],
+      "default": "auto",
+      "description": "'auto' uses the policy decision's onDenied mode."
+    },
+    "showLockBadge": {
+      "type": "boolean",
+      "default": true
+    },
+    "viewPath": {
+      "type": "string",
+      "default": ""
+    },
+    "viewParams": {
+      "type": "object",
+      "default": {}
+    },
+    "subjectOverride": {
+      "type": "object",
+      "default": {}
+    },
+    "style": { "type": "object", "default": { "classes": "" } }
+  }
+}

@@ -1,0 +1,228 @@
+{
+  "custom": {
+    "simRole": "ops-operator",
+    "simUser": {
+      "userName": "op1",
+      "email": "op1@plant01.local",
+      "roles": ["ops-operator"],
+      "authenticated": true
+    },
+    "lastEvent": "Ready"
+  },
+  "params": {
+    "assetPath": "[Plant01]SITE01/AREA_A/TK_101"
+  },
+  "props": {
+    "defaultSize": { "height": 800, "width": 1200 }
+  },
+  "root": {
+    "type": "ia.container.flex",
+    "meta": { "name": "root" },
+    "props": {
+      "direction": "column",
+      "style": {
+        "padding": "22px 26px",
+        "gap": "16px",
+        "minHeight": "100vh",
+        "backgroundColor": "var(--containerRoot, #f8fafc)"
+      }
+    },
+    "children": [
+      {
+        "type": "forge.rbac.escalation-host",
+        "meta": { "name": "EscalationHost" },
+        "props": {
+          "title": "Supervisor Override Required",
+          "authModes": ["badge", "credentials"],
+          "reasonPresets": [
+            "Emergency thermal adjustment",
+            "Shift-lead supervised changeover",
+            "Quality hold disposition"
+          ],
+          "allowZoneUnlock": true,
+          "defaultZoneTtlSec": 300
+        }
+      },
+      {
+        "type": "ia.container.flex",
+        "meta": { "name": "Header" },
+        "props": {
+          "direction": "row",
+          "justify": "space-between",
+          "alignItems": "center",
+          "style": { "gap": "12px", "flexWrap": "wrap" }
+        },
+        "children": [
+          {
+            "type": "ia.display.label",
+            "meta": { "name": "Title" },
+            "props": {
+              "text": "Forge RBAC — Tiered Ignition 8.3 Perspective Showcase",
+              "style": { "fontSize": "20px", "fontWeight": "700" }
+            }
+          },
+          {
+            "type": "ia.container.flex",
+            "meta": { "name": "RoleSwitchRow" },
+            "props": { "direction": "row", "style": { "gap": "8px", "alignItems": "center" } },
+            "children": [
+              {
+                "type": "ia.input.button",
+                "meta": { "name": "RoleOpBtn" },
+                "events": {
+                  "component": {
+                    "onActionPerformed": {
+                      "type": "script",
+                      "scope": "G",
+                      "config": {
+                        "script": "\tself.view.custom.simRole = 'ops-operator'\n\tself.view.custom.simUser = {'userName': 'op1', 'email': 'op1@plant01.local', 'roles': ['ops-operator'], 'authenticated': True}"
+                      }
+                    }
+                  }
+                },
+                "props": { "text": "Sim: Operator" }
+              },
+              {
+                "type": "ia.input.button",
+                "meta": { "name": "RoleSupBtn" },
+                "events": {
+                  "component": {
+                    "onActionPerformed": {
+                      "type": "script",
+                      "scope": "G",
+                      "config": {
+                        "script": "\tself.view.custom.simRole = 'ops-supervisor'\n\tself.view.custom.simUser = {'userName': 'sup1', 'email': 'sup1@plant01.local', 'roles': ['ops-supervisor'], 'authenticated': True}"
+                      }
+                    }
+                  }
+                },
+                "props": { "text": "Sim: Supervisor" }
+              },
+              {
+                "type": "ia.input.button",
+                "meta": { "name": "LiveOverrideBtn" },
+                "events": {
+                  "component": {
+                    "onActionPerformed": {
+                      "type": "script",
+                      "scope": "G",
+                      "config": {
+                        "script": "\tsystem.forge.rbac.setRoleOverride('ops-operator', 'equipment.pid.tune', 'SITE01/AREA_A/*', 'allow', 'showcase-admin')\n\tself.view.custom.lastEvent = 'Granted live override to ops-operator'"
+                      }
+                    }
+                  }
+                },
+                "props": { "text": "Live Grant PID to Operator" }
+              },
+              {
+                "type": "ia.input.button",
+                "meta": { "name": "ToggleThemeBtn" },
+                "events": {
+                  "component": {
+                    "onActionPerformed": {
+                      "type": "script",
+                      "scope": "G",
+                      "config": {
+                        "script": "\tself.session.props.theme = 'light' if self.session.props.theme == 'dark' else 'dark'"
+                      }
+                    }
+                  }
+                },
+                "props": { "text": "Toggle Theme" }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "ia.display.label",
+        "meta": { "name": "ExprCheckLabel" },
+        "propConfig": {
+          "props.text": {
+            "binding": {
+              "type": "expr",
+              "config": {
+                "expression": "'Expression rbacCan(equipment.pid.tune): ' + toStr(rbacCan('equipment.pid.tune', {view.params.assetPath}, {view.custom.simRole})) + ' | Reason: ' + rbacReason('equipment.pid.tune', {view.params.assetPath}, {view.custom.simRole})"
+              }
+            }
+          }
+        },
+        "props": {
+          "text": "",
+          "style": {
+            "padding": "8px 12px",
+            "borderRadius": "6px",
+            "backgroundColor": "var(--neutral-20, #e2e8f0)",
+            "fontFamily": "monospace",
+            "fontSize": "12.5px"
+          }
+        }
+      },
+      {
+        "type": "forge.rbac.zone",
+        "meta": { "name": "PidControlZone" },
+        "propConfig": {
+          "props.scope": {
+            "binding": { "type": "property", "config": { "path": "view.params.assetPath" } }
+          },
+          "props.subjectOverride": {
+            "binding": { "type": "property", "config": { "path": "view.custom.simUser" } }
+          }
+        },
+        "props": {
+          "domain": "equipment",
+          "writePermission": "pid.tune",
+          "scope": "[Plant01]SITE01/AREA_A/TK_101",
+          "onDenied": "readonly",
+          "allowZoneEscalation": true,
+          "bannerStyle": "compact",
+          "direction": "column",
+          "gap": "12px"
+        },
+        "children": [
+          {
+            "type": "ia.display.label",
+            "meta": { "name": "ZoneTitle" },
+            "props": {
+              "text": "Tier-1 RBAC Zone — Tank TK-101 PID Loop Controls (SITE01/AREA_A/TK_101)",
+              "style": { "fontWeight": "600", "fontSize": "14px" }
+            }
+          },
+          {
+            "type": "ia.container.flex",
+            "meta": { "name": "ZoneControls" },
+            "props": { "direction": "row", "style": { "gap": "10px", "alignItems": "center" } },
+            "children": [
+              {
+                "type": "ia.input.numeric-entry-field",
+                "meta": { "name": "SetpointInput" },
+                "props": { "value": 162.5 }
+              },
+              {
+                "type": "ia.input.button",
+                "meta": { "name": "ApplySetpointBtn" },
+                "props": { "text": "Apply PID Setpoint" }
+              },
+              {
+                "type": "forge.rbac.gate",
+                "meta": { "name": "QuarantineGate" },
+                "props": {
+                  "permission": "inventory.lot.quarantine",
+                  "mode": "escalate",
+                  "showLockBadge": true
+                },
+                "children": [
+                  {
+                    "type": "ia.input.button",
+                    "meta": { "name": "QuarantineBtn" },
+                    "props": { "text": "Quarantine Lot (Tier-3 Escalate Gate)" }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

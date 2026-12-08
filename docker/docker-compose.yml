@@ -1,0 +1,20 @@
+services:
+  ignition:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    container_name: forge-rbac-e2e
+    ports:
+      - "18089:8088"
+    environment:
+      ACCEPT_IGNITION_EULA: "Y"
+      IGNITION_EDITION: "standard"
+      GATEWAY_ADMIN_USERNAME: "admin"
+      GATEWAY_ADMIN_PASSWORD: "password"
+      GATEWAY_MODULES_ENABLED: "perspective,io.forgeui.rbac"
+      ACCEPT_MODULE_CERTS: "io.forgeui.rbac"
+      ACCEPT_MODULE_LICENSES: "io.forgeui.rbac"
+    command: >
+      -n forge-rbac-e2e
+      --
+      -Dignition.allowunsignedmodules=true

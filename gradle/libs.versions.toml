@@ -1,0 +1,47 @@
+[versions]
+ignition = "8.3.0"
+ia-gson = "2.10.1"
+jython = "2.7.4.0"
+kotlin = "2.3.0"
+modl = "0.5.0"
+junit = "5.11.4"
+assertj = "3.27.3"
+
+[plugins]
+modl = { id = "io.ia.sdk.modl", version.ref = "modl" }
+kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
+
+[libraries]
+ignition-common = { group = "com.inductiveautomation.ignitionsdk", name = "ignition-common", version.ref = "ignition" }
+ignition-gson = { group = "com.inductiveautomation.ignition", name = "ia-gson", version.ref = "ia-gson" }
+ignition-gateway-api = { group = "com.inductiveautomation.ignitionsdk", name = "gateway-api", version.ref = "ignition" }
+ignition-designer-api = { group = "com.inductiveautomation.ignitionsdk", name = "designer-api", version.ref = "ignition" }
+ignition-perspective-common = { group = "com.inductiveautomation.ignitionsdk", name = "perspective-common", version.ref = "ignition" }
+ignition-perspective-gateway = { group = "com.inductiveautomation.ignitionsdk", name = "perspective-gateway", version.ref = "ignition" }
+ignition-perspective-designer = { group = "com.inductiveautomation.ignitionsdk", name = "perspective-designer", version.ref = "ignition" }
+jython = { group = "org.python", name = "jython-ia", version.ref = "jython" }
+junit-bom = { group = "org.junit", name = "junit-bom", version.ref = "junit" }
+junit-jupiter = { group = "org.junit.jupiter", name = "junit-jupiter" }
+junit-platform-launcher = { group = "org.junit.platform", name = "junit-platform-launcher" }
+assertj = { group = "org.assertj", name = "assertj-core", version.ref = "assertj" }
+
+[bundles]
+perspectiveCommon = [
+    "ignition-gson",
+    "ignition-common",
+    "ignition-perspective-common",
+]
+perspectiveGateway = [
+    "ignition-gson",
+    "ignition-common",
+    "ignition-gateway-api",
+    "ignition-perspective-common",
+    "ignition-perspective-gateway",
+]
+perspectiveDesigner = [
+    "ignition-gson",
+    "ignition-common",
+    "ignition-designer-api",
+    "ignition-perspective-common",
+    "ignition-perspective-designer",
+]

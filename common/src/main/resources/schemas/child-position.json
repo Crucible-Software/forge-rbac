@@ -1,0 +1,8 @@
+{
+  "type": "object",
+  "properties": {
+    "grow": { "type": "number", "default": 0 },
+    "shrink": { "type": "number", "default": 1 },
+    "basis": { "type": "string", "default": "auto" }
+  }
+}

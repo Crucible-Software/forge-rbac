@@ -1,0 +1,32 @@
+name: build
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Web typecheck & Vitest
+        working-directory: web
+        run: |
+          npm ci --legacy-peer-deps
+          npm run typecheck
+          npm test
+
+      - name: Gradle tests & .modl package
+        run: ./gradlew test zipModule --no-daemon --console=plain
