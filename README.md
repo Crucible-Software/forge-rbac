@@ -1,11 +1,19 @@
 # Forge RBAC (Ignition 8.3)
 
+[![Build](https://github.com/Crucible-Software/forge-rbac/actions/workflows/build.yml/badge.svg)](https://github.com/Crucible-Software/forge-rbac/actions/workflows/build.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Ignition](https://img.shields.io/badge/Ignition-8.3%2B-orange.svg)](https://inductiveautomation.com/)
 
 Open-source (MIT) **tiered RBAC & supervisor escalation module** (`io.forgeui.rbac`) for **Ignition 8.3 Perspective**.
 
 Separates **who can do what on which ISA-95 asset** (pulled from any external MES/REST/GraphQL API, JSON policy file, or built-in defaults and cached locally on the Gateway for 0ms evaluation & outage resilience) from **where permissions attach in Perspective**—eliminating per-button expression sprawl across hundreds of HMI views.
+
+## Quick Start
+
+1. Download the signed **`Forge-RBAC-Ignition83-0.2.1.modl`** from [GitHub Releases](https://github.com/Crucible-Software/forge-rbac/releases/latest) and install it via **Gateway → Config → Modules → Install or Upgrade a Module** (accept the **Crucible Software** self-signed module certificate on first install—no `ignition.conf` edits or `allowunsignedmodules` flag required).
+   - Signing certificate: `CN=Crucible Software, O=Crucible Software, C=US` (RSA-4096 / SHA-256)
+   - SHA-256 fingerprint: `23:83:D4:AA:AE:21:B9:F4:36:59:40:F4:9F:33:C8:3E:41:2A:5A:8B:21:FC:76:70:D7:7E:23:42:2D:41:9A:11`
+2. *(Optional)* Download **`forge-rbac-showcase-project.zip`** from the same release and import it via **Gateway → Config → Projects → Import** to explore `forge.rbac.zone`, `forge.rbac.gate`, `forge.rbac.escalation-host`, `forge.rbac.admin-matrix`, and live `rbacCan()` / `rbacReason()` expressions.
 
 ## Screenshots (Live Ignition 8.3.3)
 
