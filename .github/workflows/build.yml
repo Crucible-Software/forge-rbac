@@ -15,35 +15,94 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - uses: actions/setup-node@v4
-        with:
-          node-version: "20"
-
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: "17"
+          java-version: "21"
 
-      - name: Web typecheck & Vitest
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: web/package-lock.json
+
+      - name: Install web dependencies
+        working-directory: web
+        run: npm ci --legacy-peer-deps
+
+      - name: Web typecheck & unit tests
         working-directory: web
         run: |
-          npm ci --legacy-peer-deps
           npm run typecheck
           npm test
 
-      - name: Gradle tests & .modl package
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Kotlin tests
+        run: ./gradlew test --console=plain
+
+      - name: Detect signing configuration
+        id: signing
+        env:
+          HAS_CERT: ${{ secrets.IGNITION_SIGNING_CERT_P7B != '' }}
+          HAS_KEYSTORE: ${{ secrets.IGNITION_SIGNING_KEYSTORE != '' }}
+        run: |
+          if [ "${HAS_CERT}" = "true" ] && [ "${HAS_KEYSTORE}" = "true" ]; then
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Build unsigned module
+        if: ${{ !startsWith(github.ref, 'refs/tags/v') || steps.signing.outputs.enabled != 'true' }}
         run: |
           VERSION_ARG=""
           if [[ "${GITHUB_REF}" == refs/tags/v* ]]; then
             VERSION_ARG="-PmoduleVersion=${GITHUB_REF_NAME#v}"
           fi
-          ./gradlew test zipModule --no-daemon --console=plain ${VERSION_ARG}
+          ./gradlew zipModule --console=plain ${VERSION_ARG}
 
-      - name: Package importable Perspective showcase project & checksums
+      - name: Restore signing material
+        if: ${{ startsWith(github.ref, 'refs/tags/v') && steps.signing.outputs.enabled == 'true' }}
+        env:
+          CERT_P7B_BASE64: ${{ secrets.IGNITION_SIGNING_CERT_P7B }}
+          KEYSTORE_BASE64: ${{ secrets.IGNITION_SIGNING_KEYSTORE }}
+        run: |
+          mkdir -p .signing
+          printf '%s' "$CERT_P7B_BASE64" | base64 -d > .signing/cert.p7b
+          printf '%s' "$KEYSTORE_BASE64" | base64 -d > .signing/keystore.pfx
+
+      - name: Build signed module
+        if: ${{ startsWith(github.ref, 'refs/tags/v') && steps.signing.outputs.enabled == 'true' }}
+        env:
+          CERT_ALIAS: ${{ secrets.IGNITION_SIGNING_CERT_ALIAS }}
+          CERT_PASSWORD: ${{ secrets.IGNITION_SIGNING_CERT_PASSWORD }}
+          KEYSTORE_PASSWORD: ${{ secrets.IGNITION_SIGNING_KEYSTORE_PASSWORD }}
+        run: |
+          ./gradlew zipModule signModule --console=plain \
+            -PsignModule=true \
+            -PmoduleVersion="${GITHUB_REF_NAME#v}" \
+            -Pignition.signing.certFile=.signing/cert.p7b \
+            -Pignition.signing.certAlias="$CERT_ALIAS" \
+            -Pignition.signing.certPassword="$CERT_PASSWORD" \
+            -Pignition.signing.keystoreFile=.signing/keystore.pfx \
+            -Pignition.signing.keystorePassword="$KEYSTORE_PASSWORD"
+          rm -f build/*.unsigned.modl
+
+      - name: Scrub signing material
+        if: always()
+        run: rm -rf .signing
+
+      - name: Package importable Perspective showcase project
         run: |
           mkdir -p build
           (cd docker/projects/forge-rbac-showcase && zip -rq ../../../build/forge-rbac-showcase-project.zip .)
-          (cd build && sha256sum *.modl forge-rbac-showcase-project.zip > SHA256SUMS.txt && cat SHA256SUMS.txt)
+
+      - name: Generate SHA-256 checksums
+        run: |
+          cd build
+          sha256sum *.modl forge-rbac-showcase-project.zip > SHA256SUMS.txt
+          cat SHA256SUMS.txt
 
       - uses: actions/upload-artifact@v4
         with:
@@ -53,7 +112,7 @@ jobs:
             build/forge-rbac-showcase-project.zip
             build/SHA256SUMS.txt
 
-      - name: Attach to GitHub Release
+      - name: Attach to release
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
